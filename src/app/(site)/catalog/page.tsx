@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
-import { LayoutGrid } from "lucide-react";
-import { ButtonLink } from "@/ui/button";
-import { StateMessage } from "@/ui/state-message";
+import { Suspense } from "react";
+import { preconnect } from "react-dom";
+import { CatalogSkeleton, CatalogView } from "@/modules/catalog/ui";
+import { IMAGE_HOST } from "@/ui/image-host";
 
 export const metadata: Metadata = { title: "Каталог" };
 
-export default function CatalogPage() {
+export default function CatalogPage({ searchParams }: PageProps<"/catalog">) {
+  // Соединение открываем заранее, чтобы первые постеры появились быстрее.
+  preconnect(IMAGE_HOST);
   return (
     <>
       <h1 className="text-page">Каталог</h1>
-      <StateMessage
-        icon={LayoutGrid}
-        title="Каталог скоро наполнится"
-        text="Здесь появятся фильмы и сериалы с поиском и фильтрами."
-        action={<ButtonLink href="/">На главную</ButtonLink>}
-      />
+      <Suspense fallback={<CatalogSkeleton />}>
+        <CatalogView searchParams={searchParams} />
+      </Suspense>
     </>
   );
 }

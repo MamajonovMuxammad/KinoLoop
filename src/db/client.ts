@@ -4,6 +4,7 @@ import { parseEnv } from "@/env";
 import * as schema from "./schema";
 
 export type Database = NodePgDatabase<typeof schema>;
+export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 export function connect(): { db: Database; pool: Pool } {
   const pool = new Pool({

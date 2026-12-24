@@ -11,8 +11,11 @@ npm install
 cp .env.example .env
 npm run db:up
 npm run db:migrate
+npm run sync        # каталог из TMDB, нужен ключ в .env
 npm run dev
 ```
+
+Без ключа вместо `npm run sync` запустите `npm run seed:demo`: появятся 18 временных записей.
 
 Сайт откроется на http://localhost:3002. Состояние базы показывает `/api/health`.
 
@@ -33,3 +36,13 @@ npm run test:e2e                        # сценарии на телефоне
 | `npm run db:down` | Останавливает, данные сохраняются |
 | `npm run db:generate` | Создаёт миграцию по `src/db/schema.ts` |
 | `npm run db:migrate` | Применяет миграции |
+
+## Команды каталога
+
+| Команда | Что делает |
+|---|---|
+| `npm run sync` | Загружает 5000 фильмов и 1500 сериалов. После обрыва продолжает |
+| `npm run sync -- --movies 100 --tv 50` | То же с другим количеством |
+| `npm run sync -- --refresh` | Обновляет устаревшее, добавляет новинки, стирает просроченное. Раз в неделю |
+| `npm run sync:purge -- --yes` | Стирает всё, что получено из TMDB |
+| `npm run seed:demo` | 18 временных записей для запуска без ключа |

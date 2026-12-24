@@ -13,6 +13,8 @@ databaseUrl.pathname = "/kinoloop_e2e";
 export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
+  // Восемь браузеров сразу занимают весь компьютер, и сервер не успевает соединиться с базой.
+  workers: 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },

@@ -93,3 +93,44 @@
     }
   }
 }
+
+@layer components {
+  /* Панель: выезжает снизу на телефоне, проявляется по центру на десктопе. */
+  .sheet {
+    --sheet-shift: 100%;
+    opacity: 0;
+    transform: translateY(var(--sheet-shift));
+    transition:
+      transform 200ms var(--ease-ui),
+      opacity 200ms var(--ease-ui),
+      overlay 200ms allow-discrete,
+      display 200ms allow-discrete;
+
+    &::backdrop {
+      background: rgb(0 0 0 / 0.6);
+    }
+
+    &[open] {
+      opacity: 1;
+      transform: none;
+      transition-duration: 300ms;
+
+      @starting-style {
+        opacity: 0;
+        transform: translateY(var(--sheet-shift));
+      }
+    }
+
+    @media (width >= 48rem) {
+      --sheet-shift: 12px;
+    }
+  }
+
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+  }
+}

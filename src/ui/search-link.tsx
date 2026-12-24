@@ -14,7 +14,7 @@ export function takeSearchFocusRequest(): boolean {
   return requested;
 }
 
-/** Если поле поиска уже на странице, просто ставит в него курсор. */
+/** Если поле поиска уже видно, просто ставит в него курсор. */
 export function SearchLink() {
   return (
     <IconLink
@@ -22,13 +22,18 @@ export function SearchLink() {
       icon={Search}
       label="Поиск"
       onClick={(event) => {
+        // Поле бывает в странице, но скрыто: каталог ещё загружается или остался в памяти от прошлого перехода.
         const input = document.getElementById(SEARCH_INPUT_ID);
-        if (input) {
+        if (input?.checkVisibility()) {
           event.preventDefault();
           input.focus();
-        } else if (!event.metaKey && !event.ctrlKey && !event.shiftKey) {
-          focusRequested = true;
+          return;
         }
+        if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+        // Поле поставит курсор само, когда появится.
+        focusRequested = true;
+        // Каталог уже открыт: переход сбросил бы фильтры из адреса.
+        if (location.pathname === "/catalog") event.preventDefault();
       }}
     />
   );
