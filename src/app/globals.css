@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+/* Токены: context/04-design-system.md */
+@theme {
+  --color-*: initial;
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-surface-2: #2c2c2e;
+  --color-text: #f5f5f7;
+  --color-text-2: #a1a1a6;
+  --color-accent: #8ccfb0;
+  --color-error: #ff6961;
+
+  --font-sans: var(--font-inter), -apple-system, system-ui, sans-serif;
+
+  --text-title: clamp(2.25rem, 5.2vw, 4.25rem);
+  --text-title--line-height: 1.05;
+  --text-title--letter-spacing: -0.035em;
+  --text-title--font-weight: 700;
+  --text-page: clamp(1.75rem, 2.6vw, 2rem);
+  --text-page--line-height: 1.2;
+  --text-page--letter-spacing: -0.02em;
+  --text-page--font-weight: 650;
+  --text-section: clamp(1.25rem, 2vw, 1.5rem);
+  --text-section--line-height: 1.25;
+  --text-section--letter-spacing: -0.02em;
+  --text-section--font-weight: 650;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.5;
+  --text-caption: 0.875rem;
+  --text-caption--line-height: 1.4;
+  --text-tab: 0.6875rem;
+  --text-tab--line-height: 1.2;
+
+  --radius-poster: 12px;
+  --radius-frame: 10px;
+  --radius-panel: 20px;
+
+  --ease-ui: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-skeleton: skeleton 1.4s ease-in-out infinite alternate;
+
+  @keyframes skeleton {
+    to {
+      background-color: #262628;
+    }
+  }
+
+  --spacing-gutter: max(clamp(20px, 5vw, 72px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --spacing-header: 68px;
+  --spacing-tabbar: calc(60px + env(safe-area-inset-bottom));
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background: var(--color-bg);
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    /* Шапка и нижняя панель не закрывают элемент в фокусе. */
+    scroll-padding-block: calc(var(--spacing-header) + 12px) calc(var(--spacing-tabbar) + 12px);
+  }
+
+  body {
+    min-height: 100dvh;
+    color: var(--color-text);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 3px;
+  }
+
+  main:focus {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

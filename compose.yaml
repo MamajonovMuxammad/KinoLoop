@@ -1,0 +1,23 @@
+name: kinoloop
+
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: kinoloop
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Скопируйте .env.example в .env}
+      POSTGRES_DB: kinoloop
+      POSTGRES_INITDB_ARGS: --locale-provider=icu --icu-locale=ru-RU
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U kinoloop -d kinoloop"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
+    name: kinoloop-db-data
