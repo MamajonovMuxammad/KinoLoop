@@ -1,4 +1,4 @@
-import { gridLook } from "./grid";
+import { gridLook } from "@/ui/poster-grid";
 
 const bone = "animate-skeleton rounded-frame bg-surface";
 

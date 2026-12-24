@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gte, isNotNull, lte, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { country, genre, title, titleCountry, titleGenre, videoSource } from "@/db/schema";
+import { card, isShown } from "./card";
 import type { CatalogFilters } from "./filters";
 import { normalizeSearch } from "./search-text";
 
@@ -12,19 +13,6 @@ const TYPO_MIN_LENGTH = 4;
 /** Столько голосов добавляем каждому, чтобы записи с парой оценок не оказывались вверху «Популярных» и «По оценке». */
 const EXTRA_VOTES = 500;
 const AVERAGE_RATING = 6.5;
-
-const card = {
-  id: title.id,
-  slug: title.slug,
-  kind: title.kind,
-  // У записи с данными название есть всегда, это проверяет база.
-  name: sql<string>`${title.name}`,
-  year: title.year,
-  posterPath: title.posterPath,
-};
-
-/** Записи, данные которых стёрты по сроку, не показываем. */
-const isShown = isNotNull(title.fetchedAt);
 
 /** Страницы накапливаются: page=3 отдаёт первые три, чтобы ссылка и «Назад» открывали то же самое. */
 export async function searchTitles(db: Database, filters: CatalogFilters) {

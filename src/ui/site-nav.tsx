@@ -2,10 +2,24 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Suspense, type ComponentType } from "react";
 import { isActivePath, navItems } from "./navigation";
 
-export function HeaderNav() {
-  const pathname = usePathname();
+/** У страниц с меняющимся адресом он известен не сразу. До этого меню видно, но без подсветки. */
+function withPathname(Nav: ComponentType<{ pathname: string }>) {
+  function Current() {
+    return <Nav pathname={usePathname()} />;
+  }
+  return function WithPathname() {
+    return (
+      <Suspense fallback={<Nav pathname="" />}>
+        <Current />
+      </Suspense>
+    );
+  };
+}
+
+function HeaderLinks({ pathname }: { pathname: string }) {
   return (
     <nav aria-label="Разделы" className="hidden md:flex md:gap-2">
       {navItems.map(({ href, label }) => {
@@ -27,12 +41,11 @@ export function HeaderNav() {
   );
 }
 
-export function TabBar() {
-  const pathname = usePathname();
+function Tabs({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="Разделы"
-      className="fixed inset-x-0 bottom-0 z-20 grid h-tabbar grid-cols-4 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+      className="site-tabbar fixed inset-x-0 bottom-0 z-20 grid h-tabbar grid-cols-4 bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {navItems.map(({ href, label, icon: Icon }) => {
         const active = isActivePath(pathname, href);
@@ -53,3 +66,6 @@ export function TabBar() {
     </nav>
   );
 }
+
+export const HeaderNav = withPathname(HeaderLinks);
+export const TabBar = withPathname(Tabs);

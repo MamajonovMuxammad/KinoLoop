@@ -95,6 +95,43 @@
 }
 
 @layer components {
+  /* Шапка прозрачна, пока страница не прокручена: под ней виден кадр фильма. Где браузер так не умеет, она чёрная. */
+  .site-header {
+    view-transition-name: site-header;
+    background: var(--color-bg);
+
+    @supports (animation-timeline: scroll()) {
+      background: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: var(--color-bg);
+        animation: header-solid linear both;
+        animation-timeline: scroll(root);
+        animation-range: 0 120px;
+      }
+    }
+  }
+
+  .site-tabbar {
+    view-transition-name: site-tabbar;
+  }
+
+  .title-backdrop {
+    mask-image: linear-gradient(#000 25%, rgb(0 0 0 / 0.25) 58%, transparent);
+
+    /* Меню читается и на белом кадре. */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.8) 60px, rgb(0 0 0 / 0.35) 140px, rgb(0 0 0 / 0.15) 240px);
+    }
+  }
+
   /* Панель: выезжает снизу на телефоне, проявляется по центру на десктопе. */
   .sheet {
     --sheet-shift: 100%;
@@ -132,5 +169,45 @@
 
   input[type="search"]::-webkit-search-cancel-button {
     display: none;
+  }
+}
+
+@keyframes header-solid {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Перелёт постера из каталога на страницу фильма. Остальное меняется сразу. */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.poster-flight) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+::view-transition-group(site-header),
+::view-transition-group(site-tabbar) {
+  z-index: 1;
+  animation: none;
+}
+
+::view-transition-old(site-header),
+::view-transition-old(site-tabbar) {
+  display: none;
+}
+
+::view-transition-new(site-header),
+::view-transition-new(site-tabbar) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

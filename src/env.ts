@@ -14,3 +14,6 @@ export function parseEnv(input: Record<string, string | undefined>): Env {
   const names = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
   throw new Error(`Проверьте переменные окружения (.env): ${names.join(", ")}`);
 }
+
+/** Адрес сайта для поисковиков и ссылок в соцсетях. До публикации это локальный адрес. */
+export const siteUrl = new URL(process.env.SITE_URL || "http://localhost:3002").origin;

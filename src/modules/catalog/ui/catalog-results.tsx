@@ -1,15 +1,14 @@
 import { LayoutGrid, SearchX } from "lucide-react";
 import Link from "next/link";
 import { getDb } from "@/db/client";
-import type { TitleKind } from "@/db/enums";
 import { ButtonLink } from "@/ui/button";
-import { Poster } from "@/ui/poster";
+import { PosterCard } from "@/ui/poster";
+import { gridLook, posterSizes } from "@/ui/poster-grid";
 import { StateMessage } from "@/ui/state-message";
 import { catalogHref, defaultFilters, describeFilters, MAX_PAGE, type CatalogFilters, type FilterNames } from "../filters";
 import { searchTitles } from "../search";
-import { gridLook, posterSizes } from "./grid";
+import { cardDetails } from "./card-details";
 
-const cardLabels: Record<TitleKind, string> = { movie: "Фильм", tv: "Сериал" };
 /** Столько карточек видно сразу на широком экране. */
 const EAGER_CARDS = 6;
 
@@ -26,10 +25,11 @@ export async function CatalogResults({ filters, options }: { filters: CatalogFil
       <ul className={gridLook}>
         {items.map((item, index) => (
           <li key={item.id}>
-            <Poster
+            <PosterCard
+              slug={item.slug}
               path={item.posterPath}
               title={item.name}
-              details={[...(item.year ? [String(item.year)] : []), cardLabels[item.kind]]}
+              details={cardDetails(item)}
               sizes={posterSizes}
               eager={index < EAGER_CARDS}
             />
