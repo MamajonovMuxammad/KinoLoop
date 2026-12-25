@@ -1,6 +1,6 @@
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { episode, title, videoSource } from "@/db/schema";
+import { title } from "@/db/schema";
 import { getEpisodes, getRelated, getTitle, purgeStale, saveTitles } from "@/modules/catalog";
 import { getCast, getPerson } from "@/modules/people";
 import { createTestDb } from "../support/db";
@@ -39,7 +39,7 @@ const open = async (slug: string) => (await getTitle(test.db, slug))!;
 describe("фильм", () => {
   it("отдаёт всё для страницы", async () => {
     expect(await open("bereg-2019")).toMatchObject({
-      name: "Берег", kind: "movie", genres: ["Драма", "Фэнтези"], countries: ["США"], seasons: [], hasVideo: false,
+      name: "Берег", kind: "movie", genres: ["Драма", "Фэнтези"], countries: ["США"], seasons: [],
     });
   });
 
@@ -81,12 +81,6 @@ describe("сериал", () => {
     expect(await numbers(1, 3)).toEqual(Array.from({ length: 50 }, (_, i) => i + 201));
     expect(await numbers(3, 1)).toEqual([1, 2]);
     expect(await numbers(2, 1)).toEqual([]);
-  });
-
-  it("видео одной серии считается", async () => {
-    const [first] = await test.db.select({ id: episode.id }).from(episode).limit(1);
-    await test.db.insert(videoSource).values({ episodeId: first.id, kind: "hls", url: "https://example.org/a.m3u8", license: "CC BY 3.0", licenseUrl: "https://example.org/license" });
-    expect((await open("dolgiy-2020")).hasVideo).toBe(true);
   });
 });
 

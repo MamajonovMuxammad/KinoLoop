@@ -15,6 +15,13 @@
       "when": 1798116434281,
       "tag": "0001_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798196901015,
+      "tag": "0002_flat_marrow",
+      "breakpoints": true
     }
   ]
 }

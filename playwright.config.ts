@@ -20,7 +20,11 @@ export default defineConfig({
   use: { baseURL: `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "phone", use: { ...devices["iPhone 14"], viewport: { width: 390, height: 844 } } },
+    {
+      name: "phone",
+      // Видео для WebKit отдаёт местный сервер, см. tests/support/page.ts. Правила для видео проверяет desktop.
+      use: { ...devices["iPhone 14"], viewport: { width: 390, height: 844 }, bypassCSP: true },
+    },
   ],
   webServer: {
     command: `npx tsx tests/e2e/prepare-db.ts && npm run build && npx next start --hostname localhost --port ${port}`,

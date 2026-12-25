@@ -1,0 +1,1 @@
+ALTER TABLE "video_source" ADD COLUMN "height" integer;

@@ -34,9 +34,6 @@ export async function getTitle(db: Database, slug: string) {
         select json_agg(json_build_object('number', n.number, 'episodes', n.episodes) order by n.number)
         from (select s.number, count(*) episodes from season s join episode e on e.season_id = s.id where s.title_id = title.id group by s.id) n
       ), '[]')`,
-      hasVideo: sql<boolean>`exists (
-        select 1 from video_source v left join episode e on e.id = v.episode_id left join season s on s.id = e.season_id
-        where v.title_id = title.id or s.title_id = title.id)`,
     })
     .from(title)
     .where(and(eq(title.slug, slug), isShown));

@@ -4,6 +4,8 @@ import { getDb } from "@/db/client";
 import { siteUrl } from "@/env";
 import { getCast } from "@/modules/people";
 import { CastShelf } from "@/modules/people/ui";
+import { WatchButton } from "@/modules/player/ui";
+import { getTitleVideo } from "@/modules/video";
 import { Frame } from "@/ui/frame";
 import { nameLook } from "@/ui/name-look";
 import { FlightPoster, FlightTitle, MainPoster, PosterCard } from "@/ui/poster";
@@ -26,7 +28,12 @@ export async function TitleView({
 }) {
   const title = await loadTitle((await params).slug);
   if (!title) notFound();
-  const [cast, { parts, similar }, query] = await Promise.all([getCast(getDb(), title.id), getRelated(getDb(), title), searchParams]);
+  const [cast, { parts, similar }, video, query] = await Promise.all([
+    getCast(getDb(), title.id),
+    getRelated(getDb(), title),
+    getTitleVideo(getDb(), title.id),
+    searchParams,
+  ]);
 
   return (
     <article>
@@ -41,14 +48,16 @@ export async function TitleView({
         {/* На телефоне кнопки выше описания: под длинным текстом их не видно. */}
         <div className="flex flex-col md:flex-col-reverse">
           <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 empty:hidden md:mt-8">
+            {video.available && <WatchButton slug={title.slug} titleId={title.id} episodes={video.episodes} />}
             {title.trailerKey && <Trailer videoKey={title.trailerKey} name={title.name} />}
-            {!title.hasVideo && <p className="text-text-2">Видео пока нет</p>}
+            {!video.available && <p className="text-text-2">Видео пока нет</p>}
+            <VideoSource kind={title.kind} {...video} />
           </div>
           {title.overview && <p className="mt-5 max-w-[62ch] text-pretty">{title.overview}</p>}
         </div>
       </Hero>
 
-      <Seasons title={title} params={query} />
+      <Seasons title={title} params={query} playable={video.episodes} />
       <CastShelf cast={cast} />
       {title.stills.length > 0 && (
         <Shelf title="Кадры">
@@ -83,6 +92,24 @@ function Facts({ title }: { title: TitlePage }) {
       {rating && <li className="font-semibold text-text">{rating}</li>}
       {facts.map((fact) => fact && <li key={fact}>{fact}</li>)}
     </ul>
+  );
+}
+
+/** Кто разрешил показ. Свободные лицензии требуют называть автора. */
+function VideoSource({ kind, isTest, licenses }: Awaited<ReturnType<typeof getTitleVideo>> & Pick<TitlePage, "kind">) {
+  if (licenses.length === 0) return null;
+  return (
+    <p className="w-full text-caption text-text-2">
+      {isTest ? `Тестовое видео, не сам ${kind === "movie" ? "фильм" : "сериал"}: ` : "Видео: "}
+      {licenses.map(({ text, url }, i) => (
+        <span key={`${text}${url}`}>
+          {i > 0 && "; "}
+          <a href={url} target="_blank" rel="noreferrer" className="underline underline-offset-4 hover:text-text">
+            {text}
+          </a>
+        </span>
+      ))}
+    </p>
   );
 }
 

@@ -155,6 +155,8 @@ export const videoSource = pgTable(
     url: text("url").notNull(),
     /** Озвучка, например «Русский дубляж». */
     label: text("label"),
+    /** Высота кадра. Нужна файлам: у потока качества перечислены внутри. */
+    height: integer("height"),
     subtitles: jsonb("subtitles").$type<Subtitle[]>().notNull().default([]),
     introStart: integer("intro_start"),
     introEnd: integer("intro_end"),

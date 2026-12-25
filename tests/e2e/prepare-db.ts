@@ -1,6 +1,5 @@
-import { eq } from "drizzle-orm";
-import { title, videoSource } from "@/db/schema";
 import { saveTitles, type TitleInput } from "@/modules/catalog";
+import { replaceVideos, type VideoInput } from "@/modules/video";
 import { demoTitles } from "../../scripts/demo-data";
 import { createTestDb } from "../support/db";
 import { makeCredit, makeSeason, makeTitle } from "../support/title";
@@ -26,6 +25,8 @@ async function main() {
   } satisfies Partial<TitleInput>);
   Object.assign(fillers[2], { name: "Тихий берег 2", originalName: "Quiet Shore 2", collection: shores, posterPath: "/poster.png" });
   Object.assign(fillers[3], { name: `Очень длинное название ${"про всё на свете ".repeat(12)}и Рентгеноэлектрокардиографическийаппарат`, overview: "Длинно. ".repeat(150) });
+  Object.assign(fillers[4], { name: "Поток" });
+  Object.assign(fillers[5], { name: "Ролик" });
   // Сериалы с длинным сезоном и с большим числом сезонов.
   const shows = demoTitles.map((item) => {
     if (item.name === "Игра в кальмара") return { ...item, seasons: [makeSeason(1, 250), makeSeason(2, 3)] };
@@ -33,11 +34,26 @@ async function main() {
     return item;
   });
   await saveTitles(db, [...shows, ...fillers]);
-  const [sintel] = await db.select({ id: title.id }).from(title).where(eq(title.name, "Синтел"));
-  await db.insert(videoSource).values({
-    titleId: sintel.id, kind: "mp4", url: "https://media.w3.org/2010/05/sintel/trailer.mp4", isTest: true,
-    license: "CC BY 3.0, Blender Foundation", licenseUrl: "https://creativecommons.org/licenses/by/3.0/",
+  // Адреса подставные, файлы отдаёт tests/support/page.ts.
+  const video = (file: string, more = {}) => ({
+    kind: "mp4" as const, url: `https://video.blender.org/test/${file}`, license: "CC BY 3.0, Автор", licenseUrl: "https://example.org/license", ...more,
   });
+  const idOf = (name: string) => [...shows, ...fillers].find((item) => item.name === name)!.tmdbId;
+  const part = (season: number, number: number, more = {}): VideoInput => ({
+    kind: "tv", tmdbId: idOf("Во все тяжкие"), episode: { season, number }, sources: [video("clip.mp4", { isTest: true, ...more })],
+  });
+  const { missing } = await replaceVideos(db, [
+    {
+      kind: "movie", tmdbId: idOf("Синтел"),
+      sources: [720, 480].map((height) =>
+        video(`clip-${height}.mp4`, { height, subtitles: [{ lang: "ru", label: "Русские", url: "/subtitles/tears-of-steel.ru.vtt" }] }),
+      ),
+    },
+    { kind: "movie", tmdbId: idOf("Поток"), sources: [video("hls/master.m3u8", { kind: "hls" })] },
+    { kind: "movie", tmdbId: idOf("Ролик"), sources: [video("", { kind: "youtube", url: "https://www.youtube.com/watch?v=UkkJZweYaLI" })] },
+    part(1, 1), part(1, 2, { intro: [5, 20] }), part(2, 1),
+  ]);
+  if (missing.length) throw new Error("Видео для тестов не к чему привязать");
   await pool.end();
 }
 

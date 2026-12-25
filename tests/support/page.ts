@@ -1,9 +1,46 @@
 import { expect, test as base, type Page } from "@playwright/test";
+import { answerMedia, startMediaServer, type MediaServer } from "./media";
 
 const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="500" height="750"><rect width="500" height="750" fill="gray"/></svg>';
 
-/** Страница без выхода в сеть: картинки и YouTube подставные. Любая ошибка в консоли роняет тест. */
-export const test = base.extend<{ errors: string[] }>({
+type Fixtures = {
+  errors: string[];
+  /** broken: видео перестаёт загружаться. */
+  media: MediaServer;
+};
+
+/** Страница без выхода в сеть: картинки, видео и YouTube подставные. Любая ошибка в консоли роняет тест. */
+export const test = base.extend<Fixtures, { mediaServer: MediaServer }>({
+  mediaServer: [
+    async ({}, run) => {
+      const media = await startMediaServer();
+      await run(media);
+      media.server.close();
+    },
+    { scope: "worker" },
+  ],
+  media: [
+    async ({ page, browserName, mediaServer }, run) => {
+      mediaServer.broken = false;
+      await page.route("https://video.blender.org/test/**", (route) => {
+        if (mediaServer.broken) return route.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" } });
+        return route.fulfill(answerMedia(new URL(route.request().url()).pathname, route.request().headers().range));
+      });
+      if (browserName === "webkit") {
+        await page.addInitScript((origin) => {
+          const { set, get } = Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype, "src")!;
+          Object.defineProperty(HTMLMediaElement.prototype, "src", {
+            get,
+            set(value: string) {
+              set!.call(this, value.replace("https://video.blender.org", origin));
+            },
+          });
+        }, mediaServer.origin);
+      }
+      await run(mediaServer);
+    },
+    { auto: true },
+  ],
   errors: [
     async ({ page }, run) => {
       const errors: string[] = [];

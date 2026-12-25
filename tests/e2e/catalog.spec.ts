@@ -104,8 +104,8 @@ test("фильтр сразу после ввода не теряет ни за�
 
 test("«есть видео» оставляет только то, что можно посмотреть", async ({ page }) => {
   await page.goto("/catalog?video=1");
-  await expect(cards(page)).toHaveCount(1);
-  await expect(cards(page)).toContainText("Синтел");
+  await expect(cards(page)).toHaveCount(4);
+  await expect(cards(page).filter({ hasText: "Синтел" })).toHaveCount(1);
   await expect(chips(page)).toHaveText("Есть видео");
 });
 

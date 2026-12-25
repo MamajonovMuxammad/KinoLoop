@@ -1,3 +1,4 @@
+export { episodeName } from "./describe";
 export { defaultFilters, type CatalogFilters } from "./filters";
 export { findDue, findFetched, purgeStale } from "./retention";
 export { removeTitles, saveTitles } from "./save";
